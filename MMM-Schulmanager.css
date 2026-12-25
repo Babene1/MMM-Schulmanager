@@ -1,0 +1,6 @@
+.sm table { border-collapse: collapse; }
+.sm td { padding: 0 6px; text-align: left; white-space: nowrap; }
+.sm-day { margin-top: 8px; }
+.sm-changed { color: #ffb020; }
+.sm-cancelled { color: #ff5c5c; }
+.sm-cancelled .sm-subject { text-decoration: line-through; }

@@ -34,7 +34,7 @@ Module.register("MMM-Schulmanager", {
 
   socketNotificationReceived(notification, payload) {
     if (payload.id !== this.identifier) return;
-    if (notification === "SM_DATA") { this.lessons = payload.lessons; this.error = ""; }
+    if (notification === "SM_DATA") { this.lessons = payload.lessons; this.studentName = payload.name; this.error = ""; }
     if (notification === "SM_ERROR") this.error = payload.message;
     this.updateDom();
   },
@@ -68,7 +68,8 @@ Module.register("MMM-Schulmanager", {
 
     dates.slice(0, this.config.days).forEach((date) => {
       root.appendChild(this.el("div", "sm-day bright", new Date(`${date}T12:00:00`)
-        .toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" })));
+        .toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit" }) +
+        (this.studentName ? ` – ${this.studentName}` : "")));
       const table = this.el("table", "");
       this.lessons.filter((l) => l.date === date).forEach((l) => {
         const row = this.el("tr", l.cancelled ? "sm-cancelled" : l.changed ? "sm-changed" : "");

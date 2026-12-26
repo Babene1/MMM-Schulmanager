@@ -113,7 +113,7 @@ module.exports = NodeHelper.create({
         delete this.sessions[id]; // Token abgelaufen: einmal neu anmelden
         lessons = await this.load(id, config);
       }
-      this.sendSocketNotification("SM_DATA", { id, lessons });
+      this.sendSocketNotification("SM_DATA", { id, lessons, name: this.sessions[id].student.firstname });
     } catch (e) {
       if (e.status === 401) this.sessions[id] = { blocked: true };
       console.error("[MMM-Schulmanager]", e.message);

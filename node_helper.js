@@ -55,9 +55,9 @@ module.exports = NodeHelper.create({
   start() { this.sessions = {}; },
 
   async login(id, config) {
-    const user = process.env.SCHULMANAGER_USER;
-    const password = process.env.SCHULMANAGER_PASSWORD;
-    if (!user || !password) throw new Error("SCHULMANAGER_USER / SCHULMANAGER_PASSWORD fehlen");
+    const user = config.username || process.env.SCHULMANAGER_USER;
+    const password = config.password || process.env.SCHULMANAGER_PASSWORD;
+    if (!user || !password) throw new Error("username / password fehlen");
     const data = await post(LOGIN, {
       emailOrUsername: user, password, mobileApp: false,
       userId: null, twoFactorCode: null, institutionId: config.institutionId

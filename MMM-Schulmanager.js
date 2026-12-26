@@ -1,5 +1,7 @@
 Module.register("MMM-Schulmanager", {
   defaults: {
+    username: "",          // E-Mail oder Benutzername
+    password: "",
     student: "",           // Vorname des Kindes, leer = erstes Kind
     institutionId: null,   // nur bei mehreren Schulen
     days: 2,

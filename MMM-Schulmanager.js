@@ -4,9 +4,8 @@ Module.register("MMM-Schulmanager", {
     password: "",
     student: "",           // Vorname des Kindes, leer = erstes Kind
     institutionId: null,   // nur bei mehreren Schulen
-    days: 2,
-    showTeacher: false,
-    updateInterval: 45 * 60 * 1000
+    days: 1,
+    showTeacher: false
   },
 
   getStyles() { return ["MMM-Schulmanager.css"]; },
@@ -15,9 +14,22 @@ Module.register("MMM-Schulmanager", {
     this.lessons = null;
     this.error = "";
     const fetchData = () => this.sendSocketNotification("SM_FETCH", { id: this.identifier, config: this.config });
-    fetchData();
-    setInterval(fetchData, Math.max(this.config.updateInterval, 15 * 60 * 1000));
+    const run = () => {
+      fetchData();
+      setTimeout(run, this.nextDelay(new Date()));
+    };
+    run();
     setInterval(() => this.updateDom(), 60 * 1000);
+  },
+
+  // 6-8 Uhr alle 10 Minuten, sonst stündlich (und pünktlich um 6 Uhr)
+  nextDelay(now) {
+    const hour = now.getHours();
+    if (hour >= 6 && hour < 8) return 10 * 60 * 1000;
+    const six = new Date(now);
+    six.setHours(6, 0, 0, 0);
+    if (six <= now) six.setDate(six.getDate() + 1);
+    return Math.min(60 * 60 * 1000, six - now);
   },
 
   socketNotificationReceived(notification, payload) {
@@ -47,7 +59,9 @@ Module.register("MMM-Schulmanager", {
     const time = now.toTimeString().slice(0, 5);
     let dates = [...new Set(this.lessons.map((l) => l.date))].filter((d) => d >= today);
     // heute ausblenden, wenn die letzte Stunde vorbei ist
-    if (dates[0] === today && this.lessons.filter((l) => l.date === today).every((l) => l.until && l.until < time)) {
+    const todays = this.lessons.filter((l) => l.date === today);
+    const held = todays.filter((l) => !l.cancelled); // Entfall am Ende = früher Schluss
+    if (dates[0] === today && (held.length ? held : todays).every((l) => l.until && l.until <= time)) {
       dates = dates.slice(1);
     }
     if (!dates.length) root.appendChild(this.el("div", "dimmed", "Kein Unterricht in Sicht"));
